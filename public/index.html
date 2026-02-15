@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CCNA Practice Question Generator</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="container">
+      <div class="row">
+        <div>
+          <h1 data-i18n="title">CCNA Practice Question Generator</h1>
+          <p class="muted" data-i18n="subtitle">Generates original, exam-style practice questions aligned to CCNA (200-301) domains.</p>
+        </div>
+        <label class="lang">
+          <span data-i18n="language">Language</span>
+          <select id="lang">
+            <option value="en" data-i18n="lang_en" selected>English</option>
+            <option value="ar" data-i18n="lang_ar">العربية</option>
+          </select>
+        </label>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="card">
+        <div class="grid">
+          <label>
+            <span data-i18n="mode">Mode</span>
+            <select id="mode">
+              <option value="study" data-i18n="mode_study" selected>Study</option>
+              <option value="exam" data-i18n="mode_exam">Exam</option>
+            </select>
+          </label>
+          <label>
+            <span data-i18n="count">Count</span>
+            <input id="count" type="number" min="1" max="2000" value="50" />
+          </label>
+          <label>
+            <span data-i18n="seed">Seed (optional)</span>
+            <input id="seed" type="text" placeholder="e.g. feb15" data-i18n-placeholder="seed_ph" />
+          </label>
+          <label>
+            <span data-i18n="start_id">Start ID</span>
+            <input id="startId" type="number" min="1" value="1" />
+          </label>
+          <label>
+            <span data-i18n="order">Order</span>
+            <select id="order">
+              <option value="sorted" data-i18n="order_sorted" selected>Easy -> Hard</option>
+              <option value="random" data-i18n="order_random">Random</option>
+            </select>
+          </label>
+          <div class="actions">
+            <button id="generate" data-i18n="generate">Generate</button>
+            <button id="toggleAnswers" class="secondary" disabled data-i18n="show_answers">Show Answers</button>
+            <button id="download" class="secondary" disabled data-i18n="download_json">Download JSON</button>
+            <button id="printQuestions" class="secondary" disabled data-i18n="print_pdf">Print/PDF</button>
+          </div>
+        </div>
+
+        <div class="filters">
+          <div class="filter">
+            <div class="filter-title" data-i18n="domains">Domains</div>
+            <div class="chips" id="domains">
+              <label class="chip"><input type="checkbox" value="Network Fundamentals" checked /> Network Fundamentals</label>
+              <label class="chip"><input type="checkbox" value="Network Access" checked /> Network Access</label>
+              <label class="chip"><input type="checkbox" value="IP Connectivity" checked /> IP Connectivity</label>
+              <label class="chip"><input type="checkbox" value="IP Services" checked /> IP Services</label>
+              <label class="chip"><input type="checkbox" value="Security Fundamentals" checked /> Security Fundamentals</label>
+              <label class="chip"><input type="checkbox" value="Automation and Programmability" checked /> Automation</label>
+            </div>
+          </div>
+          <div class="filter">
+            <div class="filter-title" data-i18n="difficulty">Difficulty</div>
+            <div class="chips" id="difficulties">
+              <label class="chip"><input type="checkbox" value="easy" checked /> easy</label>
+              <label class="chip"><input type="checkbox" value="medium" checked /> medium</label>
+              <label class="chip"><input type="checkbox" value="hard" checked /> hard</label>
+            </div>
+          </div>
+          <div class="filter">
+            <div class="filter-title" data-i18n="preview">Preview</div>
+            <div class="chips">
+              <label class="chip">
+                <span data-i18n="show">Show</span>
+                <select id="previewCount">
+                  <option value="10">10</option>
+                  <option value="25" selected>25</option>
+                  <option value="50">50</option>
+                  <option value="100">100</option>
+                  <option value="all" data-i18n="all">All</option>
+                </select>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div id="status" class="status muted" aria-live="polite"></div>
+        <div id="summary" class="summary muted"></div>
+      </section>
+
+      <section class="card">
+        <h2 data-i18n="search_filter">Search & Filter (Results)</h2>
+        <div class="grid results-grid">
+          <label>
+            <span data-i18n="search">Search</span>
+            <input id="search" type="text" placeholder="Search question text, options, CLI..." data-i18n-placeholder="search_ph" />
+          </label>
+          <label>
+            <span data-i18n="result_domains">Result Domains</span>
+            <select id="resultDomain">
+              <option value="all" data-i18n="all" selected>All</option>
+              <option value="Network Fundamentals">Network Fundamentals</option>
+              <option value="Network Access">Network Access</option>
+              <option value="IP Connectivity">IP Connectivity</option>
+              <option value="IP Services">IP Services</option>
+              <option value="Security Fundamentals">Security Fundamentals</option>
+              <option value="Automation and Programmability">Automation and Programmability</option>
+            </select>
+          </label>
+          <label>
+            <span data-i18n="result_difficulty">Result Difficulty</span>
+            <select id="resultDifficulty">
+              <option value="all" data-i18n="all" selected>All</option>
+              <option value="easy">easy</option>
+              <option value="medium">medium</option>
+              <option value="hard">hard</option>
+            </select>
+          </label>
+          <label>
+            <span data-i18n="exam_size">Exam size</span>
+            <input id="examSize" type="number" min="1" max="2000" value="50" />
+          </label>
+          <div class="actions">
+            <button id="startExam" class="secondary" disabled data-i18n="start_exam">Start Exam</button>
+            <button id="resumeExam" class="secondary" disabled data-i18n="resume">Resume</button>
+            <button id="submitExam" class="secondary" disabled data-i18n="submit">Submit</button>
+            <button id="resetExam" class="secondary" disabled data-i18n="reset">Reset</button>
+            <button id="retakeIncorrect" class="secondary" disabled data-i18n="retake_incorrect">Retake Incorrect</button>
+            <button id="exportExam" class="secondary" disabled data-i18n="export_exam">Export Exam</button>
+            <button id="exportResults" class="secondary" disabled data-i18n="export_results">Export Results</button>
+            <button id="printExam" class="secondary" disabled data-i18n="print_pdf">Print/PDF</button>
+          </div>
+        </div>
+
+        <div class="grid exam-tools">
+          <label>
+            <span data-i18n="include_answers">Include answers</span>
+            <select id="includeAnswers">
+              <option value="no" data-i18n="no" selected>No</option>
+              <option value="yes" data-i18n="yes">Yes</option>
+            </select>
+          </label>
+          <label>
+            <span data-i18n="review">Review</span>
+            <select id="examView" disabled>
+              <option value="all" data-i18n="all" selected>All</option>
+              <option value="incorrect" data-i18n="incorrect">Incorrect</option>
+              <option value="unanswered" data-i18n="unanswered">Unanswered</option>
+              <option value="flagged" data-i18n="flagged">Flagged</option>
+            </select>
+          </label>
+          <label>
+            <span data-i18n="jump_to">Jump to</span>
+            <div class="inline">
+              <input id="examJump" type="number" min="1" value="1" disabled />
+              <button id="goJump" class="secondary" disabled data-i18n="go">Go</button>
+            </div>
+          </label>
+          <label class="span-3">
+            <span data-i18n="progress">Progress</span>
+            <div class="progress-row">
+              <progress id="examProgress" max="100" value="0"></progress>
+              <span id="examProgressText" class="muted"></span>
+              <span id="timerText" class="muted"></span>
+            </div>
+          </label>
+          <label>
+            <span data-i18n="timer_min">Timer (min)</span>
+            <div class="inline">
+              <input id="timerMinutes" type="number" min="0" max="240" value="0" />
+              <button id="pauseTimer" class="secondary" disabled data-i18n="pause">Pause</button>
+            </div>
+          </label>
+        </div>
+
+        <div id="resultsInfo" class="summary muted"></div>
+        <div id="examInfo" class="summary muted"></div>
+      </section>
+
+      <section class="card">
+        <div class="row">
+          <h2 id="previewTitle" data-i18n="preview_title">Preview</h2>
+          <div class="actions exam-nav">
+            <button id="prevQ" class="secondary" disabled data-i18n="prev">Prev</button>
+            <button id="nextQ" class="secondary" disabled data-i18n="next">Next</button>
+          </div>
+        </div>
+        <div id="preview" class="preview muted" data-i18n="no_questions">No questions generated yet.</div>
+      </section>
+    </main>
+
+    <footer class="container muted">
+      <small><span data-i18n="tip">Tip: Use a seed to reproduce the same set for retakes.</span> <span id="appVersion"></span></small>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>

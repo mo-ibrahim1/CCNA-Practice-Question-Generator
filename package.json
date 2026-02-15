@@ -1,0 +1,13 @@
+{
+  "name": "ccna-practice-webapp",
+  "version": "5.0.0",
+  "private": true,
+  "description": "Local web app to generate original CCNA (200-301) practice questions.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
